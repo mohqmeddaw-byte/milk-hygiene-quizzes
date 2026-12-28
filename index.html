@@ -135,6 +135,12 @@ ul.opts{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .head .kick{display:block;line-height:1.5}
 .fb .why{margin:12px 0 0;direction:rtl;unicode-bidi:plaintext;text-align:right}
 .fb .pass{margin:12px 0 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.6;white-space:pre-wrap}
+
+/* lecture card: title on its own line, buttons underneath */
+.head{flex-wrap:wrap;align-items:flex-start}
+.head>div:first-child{flex:1 1 100%;min-width:0}
+.headbtns{flex:1 1 100%;justify-content:flex-start;margin-top:4px}
+.head h2{max-width:100%}
 </style>
 </head>
 <body>
