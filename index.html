@@ -111,8 +111,14 @@ ul.opts{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .counts{margin:8px 0 0;font-size:13px;line-height:1.6;color:var(--ink3)}
 @media (min-width:768px){.papers{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 
-.headbtns{display:flex;gap:8px;flex:0 0 auto}
+.head{flex-wrap:wrap}
+.headbtns{display:flex;flex-direction:column;gap:8px;flex:1 0 100%;margin-top:10px;align-items:stretch}
+.headbtns .navbtn{width:100%}
+.head>div:first-child{flex:1 1 100%;min-width:0}
+.head h2{overflow-wrap:anywhere}
 .navbtn.ghost{background:var(--soft);border-color:var(--line-strong);color:var(--ink2)}
+.btn-danger{background:#c0392b;border-color:#a93226;color:#fff}
+.btn-danger:hover{background:#a93226}
 .navbtn.ghost:hover{background:var(--card)}
 #nav{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media (min-width:768px){#nav{grid-template-columns:repeat(11,minmax(0,1fr))}}
@@ -222,7 +228,7 @@ function render(){
       '<div><p class="score-line"><b>'+rights+'</b> correct · <b>'+wrong+'</b> wrong</p>'+
       '<p class="result-note">'+(graded?'Answered '+graded+' of '+s.queue.length:'Nothing answered yet')+'</p></div></div>'+
       '<div class="actions">'+(missed.length?'<button type="button" class="btn btn-primary" data-missed="1">Practise the '+missed.length+' you got wrong</button>':'')+
-      '<button type="button" class="btn '+(missed.length?'btn-secondary':'btn-primary')+'" data-restart="1">Start again</button></div></section>';
+      '<button type="button" class="btn btn-danger" data-restart="1">Start again</button></div></section>';
   } else {
     const np=q.np||1;
     const meta=isLec
@@ -247,8 +253,8 @@ function render(){
 
         (q.sl?'<p class="srcline">Source: '+esc(q.sl)+'</p>':'')+
         '</div>':'')+
-      '<div class="actions">'+(s.pos>0?'<button type="button" class="btn btn-ghost" data-prev="1">Previous</button>':'')+(revealDone?'<button type="button" class="btn btn-primary" data-next="1">'+(s.pos+1===s.queue.length?'Result':'Next question')+'</button>':'')+
-      '<button type="button" class="btn btn-ghost" data-restart="1">Start again</button></div>'+
+      '<div class="actions">'+(s.pos>0?'<button type="button" class="btn btn-primary" data-prev="1">Previous</button>':'')+(revealDone?'<button type="button" class="btn btn-primary" data-next="1">'+(s.pos+1===s.queue.length?'Result':'Next question')+'</button>':'')+
+      '<button type="button" class="btn btn-danger" data-restart="1">Start again</button></div>'+
       '</section>';
   }
   document.getElementById('app').innerHTML=head+panel+body;
