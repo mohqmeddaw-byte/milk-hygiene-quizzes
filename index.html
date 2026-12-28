@@ -329,5 +329,26 @@ document.getElementById('counts').textContent=DATA.questions.length+' questions 
 load();
 render();
 </script>
+
+<script>
+(function(){
+  var B="36f93e4153d1";
+  if(location.protocol==="file:") return;
+  var busy=false;
+  function check(){
+    if(busy) return;
+    busy=true;
+    fetch("version.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+      busy=false;
+      if(j&&j.v&&j.v!==B){ location.reload(); }
+    }).catch(function(){ busy=false; });
+  }
+  setInterval(check, 60000);
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="visible") check(); });
+  window.addEventListener("focus", check);
+  window.addEventListener("pageshow", check);
+  setTimeout(check, 4000);
+})();
+</script>
 </body>
 </html>
