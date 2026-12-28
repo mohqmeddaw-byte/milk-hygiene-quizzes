@@ -34,6 +34,8 @@ header.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);
 .tabs::-webkit-scrollbar{display:none}
 .tab{display:inline-block;margin-left:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);
   color:var(--dim);font-size:13px;white-space:nowrap;cursor:pointer;transition:.18s}
+.tab.pap{border-color:rgba(247,194,90,.35);color:#ffd88a}
+.tab.pap.on{background:linear-gradient(140deg,rgba(247,194,90,.22),rgba(247,194,90,.05));border-color:rgba(247,194,90,.6);color:#ffe6b8}
 .tab.on{background:linear-gradient(140deg,rgba(47,211,192,.20),rgba(47,211,192,.06));
   border-color:rgba(47,211,192,.55);color:#bff7ef;font-weight:600}
 .hero{margin:18px 0 6px;padding:20px;border-radius:22px;border:1px solid var(--line);
@@ -187,9 +189,31 @@ const el = id=>document.getElementById(id);
 const esc = s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const isSolved = c=>c.s!=='marked';
 
+const PTABS=[
+  ['P25','امتحان 2025'],
+  ['PMID','الميدتيرم'],
+  ['REP','الأسئلة اللي اتكررت']
+];
+function dedupe(list){
+  const seenQ=new Set(); const out=[];
+  list.forEach(c=>{ const k=c.q.toLowerCase().replace(/[^a-z0-9\u0600-\u06FF ]/g,'').replace(/\s+/g,' ').trim();
+    if(seenQ.has(k)) return; seenQ.add(k); out.push(c); });
+  return out;
+}
+function listFor(key){
+  if(key==='P25') return dedupe(cards.filter(c=>c.y25));
+  if(key==='PMID') return dedupe(cards.filter(c=>c.mid));
+  if(key==='REP') return dedupe(cards.filter(c=>c.rep));
+  return byTopic[key]||[];
+}
+function tabTitle(key){
+  const t=topics.find(x=>x.key===key); if(t) return t.title;
+  const p=PTABS.find(x=>x[0]===key); return p?p[1]:'';
+}
 function tabs(){
-  el('tabs').innerHTML = topics.map(t=>
-    `<div class="tab ${state.topic===t.key?'on':''}" onclick="go('topic','${t.key}')">${esc(t.title.replace(/^المحاضرة \d+ — /,''))} <b style="opacity:.65;font-weight:600">${t.n}</b></div>`).join('');
+  const lec = topics.map(t=>`<div class="tab ${state.topic===t.key?'on':''}" onclick="go('topic','${t.key}')">${esc(t.title.replace(/^المحاضرة \d+ — /,''))} <b style="opacity:.65;font-weight:600">${listFor(t.key).length}</b></div>`).join('');
+  const pap = PTABS.map(([k,l])=>`<div class="tab pap ${state.topic===k?'on':''}" onclick="go('topic','${k}')">${l} <b style="opacity:.65;font-weight:600">${listFor(k).length}</b></div>`).join('');
+  el('tabs').innerHTML = lec + pap;
 }
 function go(v,topic){
   state.view=v; if(topic!==undefined) state.topic=topic;
@@ -240,19 +264,15 @@ const FILTERS=[
 function matchF(c,f){ return f==='rep'?c.rep : f==='y25'?c.y25 : f==='y26'?c.y26 : f==='mid'?c.mid : f==='g42'?c.g42 : true; }
 function listView(title,list,sub,key){
   const full=list;
-  const view = state.filter? full.filter(c=>matchF(c,state.filter)) : full;
+  const view = full;
   state.list=view;
   const done=full.filter(c=>seen[c.id]).length;
   const pct=full.length?Math.round(done/full.length*100):0;
-  let h=`<div class="crumb"><span class="pos">${view.length}${state.filter?' من '+full.length:''} سؤال</span>
+  let h=`<div class="crumb"><span class="pos">${full.length} سؤال</span>
     <span class="pos">${esc(title)}</span></div>`;
+  const tp0=topics.find(t=>t.key===key);
+  if(tp0&&tp0.sum&&tp0.sum.length) h+=`<button class="sumbtn" onclick="openSum('${key}')">📄 ملخص المحاضرة</button>`;
   h+=`<div class="prog"><span>خلصت ${done} من ${full.length}</span><div class="bar"><i style="width:${pct}%"></i></div></div>`;
-  h+=`<div class="filters"><div class="chip ${state.filter?'':'on'}" onclick="setFilter(null)">كل الأسئلة ${full.length}</div>`
-    + FILTERS.map(([f,l])=>{const n=full.filter(c=>matchF(c,f)).length;
-        return n?`<div class="chip ${state.filter===f?'on':''}" onclick="setFilter('${f}')">${l} ${n}</div>`:'';}).join('')
-    + `</div>`;
-  const tp=topics.find(t=>t.key===key);
-  if(tp&&tp.sum&&tp.sum.length) h+=`<button class="sumbtn" onclick="openSum('${key}')">📄 ملخص المحاضرة</button>`;
   h+=`<div class="list">`;
   view.forEach((c,i)=>{
     const done=seen[c.id]?'done':'';
@@ -311,14 +331,17 @@ function pick(k){
   });
   el('ans').classList.add('show');
 }
+let _sumScroll=0;
 function openSum(key){
   const t=topics.find(x=>x.key===key); if(!t||!t.sum||!t.sum.length) return;
+  _sumScroll=window.scrollY||window.pageYOffset||0;
   el('sumtitle').textContent='ملخص — '+t.title;
   el('sumbody').innerHTML=t.sum.map(p=>`<img src="sum/p${p}.jpg" onclick="zoom('sum/p${p}.jpg')" alt="">`).join('');
   el('sumbody').scrollTop=0;
   el('sheet').classList.add('on');
 }
-function closeSum(){ el('sheet').classList.remove('on'); el('sumbody').innerHTML=''; }
+function closeSum(){ el('sheet').classList.remove('on'); el('sumbody').innerHTML='';
+  window.scrollTo(0,_sumScroll); }
 function zoom(src){ el('zimg').src=src; el('zoom').classList.add('on'); }
 el('zoom').onclick=()=>{el('zoom').classList.remove('on'); el('zimg').src='';};
 el('prev').onclick=()=>{ if(state.idx>0){state.idx--; window.scrollTo({top:0}); render();} };
@@ -332,7 +355,7 @@ document.addEventListener('keydown',e=>{
 function render(){
   tabs();
   if(state.view==='home') return go('topic','L1');
-  if(state.view==='topic'){ const t=topics.find(x=>x.key===state.topic)||{}; return listView(t.title, byTopic[state.topic]||[], t.sub||'', state.topic); }
+  if(state.view==='topic'){ return listView(tabTitle(state.topic), listFor(state.topic), '', state.topic); }
   if(state.view==='q') return qView();
 }
 (function boot(){
