@@ -125,6 +125,8 @@ ul.opts{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 #nav .tab.split{font-size:12px}
 #snav{grid-template-columns:repeat(2,minmax(0,1fr))}
 #snav .tab{white-space:nowrap}
+#snav .tab.wide{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;white-space:nowrap;text-align:start;font-size:15px;min-height:52px}
+#snav .tab.wide b{font-size:15px}
 .slide{cursor:zoom-in}
 .sheet{position:fixed;inset:0;z-index:90;display:none}
 .sheet.on{display:block}
@@ -314,10 +316,11 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.getElementById('zoom').classList.contains('on')){closeZoom();return;}if(document.getElementById('sheet').classList.contains('on')){closeSum();return;}if(navOpen){navOpen=false;render();}}});
 const tab=l=>'<button type="button" class="tab'+(l.split?' split':'')+'" data-lec="'+l.id+'" aria-pressed="false" title="'+esc(l.en||('Section '+l.n))+'" aria-label="'+esc(l.en||('Section '+l.n))+((l.split||l.sec)?', '+l.items.length+' questions':'')+'">'+esc(l.label)+'</button>';
-document.getElementById('nav').innerHTML=DATA.lectures.filter(l=>!l.sec).map(tab).join('');
+document.getElementById('nav').innerHTML=DATA.lectures.filter(l=>!l.sec&&l.id!=='NL').map(tab).join('');
 const secTabs=DATA.lectures.filter(l=>l.sec);
-document.getElementById('sectionwrap').hidden=!secTabs.length;
-document.getElementById('snav').innerHTML=secTabs.map(tab).join('');
+const nlT=DATA.lectures.find(l=>l.id==='NL');
+document.getElementById('sectionwrap').hidden=!(secTabs.length||nlT);
+document.getElementById('snav').innerHTML=secTabs.map(tab).join('')+(nlT?'<button type="button" class="tab wide" data-lec="NL" aria-pressed="false" title="'+esc(nlT.ar||nlT.en)+'" aria-label="'+esc(nlT.en)+', '+nlT.items.length+' questions"><span>'+esc(nlT.label)+'</span><b>'+nlT.items.length+'</b></button>':'');
 document.getElementById('pnav').innerHTML=DATA.papers.map(p=>{const n=byPaper[p.id].length;
   return n?'<button type="button" class="tab paper" data-pap="'+p.id+'" aria-pressed="false" title="'+esc(p.name)+'"><span>'+esc(p.short)+' · <b>'+n+'</b></span></button>'
           :'<button type="button" class="tab paper empty" disabled aria-disabled="true" title="The 2026 paper is not in your files yet"><span>'+esc(p.short)+' · <b>0</b></span></button>';}).join('');
