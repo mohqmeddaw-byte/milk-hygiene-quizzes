@@ -336,7 +336,8 @@ const nlT=DATA.lectures.find(l=>l.id==='NL');
 document.getElementById('sectionwrap').hidden=!(secTabs.length||nlT);
 document.getElementById('snav').innerHTML=secTabs.map(tab).join('')+(nlT?'<button type="button" class="tab wide" data-lec="NL" aria-pressed="false" title="'+esc(nlT.ar||nlT.en)+'" aria-label="'+esc(nlT.en)+', '+nlT.items.length+' questions">'+esc(nlT.label)+'</button>':'');
 document.getElementById('pnav').innerHTML=DATA.papers.map(p=>{const n=byPaper[p.id].length;
-  return n?'<button type="button" class="tab paper" data-pap="'+p.id+'" aria-pressed="false" title="'+esc(p.name)+'"><span>'+esc(p.short)+' · <b>'+n+'</b></span></button>'
+  const imp=(p.id==='p25'||p.id==='pgen');
+  return n?'<button type="button" class="tab paper'+(imp?' imp':'')+'" data-pap="'+p.id+'" aria-pressed="false" title="'+esc(p.name)+(imp?' — مهمين':'')+'"><span>'+esc(p.short)+' · <b>'+n+'</b>'+(imp?'<i class="impdot">مهمين</i>':'')+'</span></button>'
           :'<button type="button" class="tab paper empty" disabled aria-disabled="true" title="The 2026 paper is not in your files yet"><span>'+esc(p.short)+' · <b>0</b></span></button>';}).join('');
 document.getElementById('pnote').textContent=DATA.papers.some(p=>!byPaper[p.id].length)?'The 2026 paper is not in your files yet, so its box stays empty.':'';
 {const ns=DATA.lectures.filter(l=>l.sec).length;
@@ -347,7 +348,7 @@ render();
 
 <script>
 (function(){
-  var B="8114f8428994";
+  var B="d6f0ed0cb77a";
   if(location.protocol==="file:") return;
   var busy=false;
   function check(){
